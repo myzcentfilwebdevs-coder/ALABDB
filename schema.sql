@@ -194,6 +194,8 @@ CREATE TABLE training_sessions (
     end_time TIME,
     venue VARCHAR(200),
     age_category_id INTEGER REFERENCES genericreference(seqnum),
+    age_category_ids TEXT,
+    remarks TEXT,
     coach_user_id INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
