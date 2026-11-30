@@ -112,6 +112,7 @@ CREATE TABLE players (
     age_category_id INTEGER REFERENCES genericreference(seqnum),
     position_id INTEGER REFERENCES genericreference(seqnum),
     jersey_number INTEGER,
+    is_scholar BOOLEAN NOT NULL DEFAULT FALSE,
     avatar_url TEXT,
     status_id INTEGER REFERENCES genericreference(seqnum) DEFAULT 10,
     created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
