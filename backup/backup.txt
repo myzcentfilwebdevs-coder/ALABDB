@@ -213,6 +213,19 @@ CREATE TABLE player_attendance (
     UNIQUE(session_id, player_id)
 );
 
+DROP TABLE IF EXISTS coach_attendance CASCADE;
+CREATE TABLE coach_attendance (
+    coach_attendance_id SERIAL PRIMARY KEY,
+    session_id INTEGER NOT NULL REFERENCES training_sessions(session_id) ON DELETE CASCADE,
+    coach_user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    status_id INTEGER REFERENCES genericreference(seqnum),
+    check_in_time TIMESTAMPTZ,
+    remarks TEXT,
+    recorded_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(session_id, coach_user_id)
+);
+
 DROP TABLE IF EXISTS statements_of_account CASCADE;
 CREATE TABLE statements_of_account (
     soa_id SERIAL PRIMARY KEY,
