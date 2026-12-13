@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS coach_attendance (
 ALTER TABLE statements_of_account
 ADD COLUMN IF NOT EXISTS last_overdue_email_at TIMESTAMPTZ;
 
+ALTER TABLE statements_of_account
+ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ;
+
 CREATE TABLE IF NOT EXISTS soa_items (
     item_id SERIAL PRIMARY KEY,
     soa_id INTEGER NOT NULL REFERENCES statements_of_account(soa_id) ON DELETE CASCADE,
@@ -41,8 +44,19 @@ CREATE TABLE IF NOT EXISTS soa_fees (
     fee_id SERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    billing_type VARCHAR(30) NOT NULL DEFAULT 'fixed',
+    sessions INTEGER,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE soa_fees
+ADD COLUMN IF NOT EXISTS billing_type VARCHAR(30) NOT NULL DEFAULT 'fixed';
+
+ALTER TABLE soa_fees
+ADD COLUMN IF NOT EXISTS sessions INTEGER;
+
+ALTER TABLE players
+ADD COLUMN IF NOT EXISTS training_fee_id INTEGER REFERENCES soa_fees(fee_id) ON DELETE SET NULL;
