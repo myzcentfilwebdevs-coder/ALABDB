@@ -1,5 +1,30 @@
-DROP TABLE IF EXISTS soa_items CASCADE;
-CREATE TABLE soa_items (
+DROP TABLE IF EXISTS soa_settings CASCADE;
+
+ALTER TABLE players
+ADD COLUMN IF NOT EXISTS is_scholar BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE training_sessions
+ADD COLUMN IF NOT EXISTS age_category_ids TEXT;
+
+ALTER TABLE training_sessions
+ADD COLUMN IF NOT EXISTS remarks TEXT;
+
+CREATE TABLE IF NOT EXISTS coach_attendance (
+    coach_attendance_id SERIAL PRIMARY KEY,
+    session_id INTEGER NOT NULL REFERENCES training_sessions(session_id) ON DELETE CASCADE,
+    coach_user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    status_id INTEGER REFERENCES genericreference(seqnum),
+    check_in_time TIMESTAMPTZ,
+    remarks TEXT,
+    recorded_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(session_id, coach_user_id)
+);
+
+ALTER TABLE statements_of_account
+ADD COLUMN IF NOT EXISTS last_overdue_email_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS soa_items (
     item_id SERIAL PRIMARY KEY,
     soa_id INTEGER NOT NULL REFERENCES statements_of_account(soa_id) ON DELETE CASCADE,
     fee_type_id INTEGER REFERENCES genericreference(seqnum),
@@ -9,22 +34,15 @@ CREATE TABLE soa_items (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE soa_items
+ADD COLUMN IF NOT EXISTS tournament_id INTEGER REFERENCES tournaments(tournament_id) ON DELETE SET NULL;
 
-DROP TABLE IF EXISTS soa_settings CASCADE;
-CREATE TABLE soa_settings (
-    setting_id SERIAL PRIMARY KEY,
-    training_billing_mode VARCHAR(30) NOT NULL DEFAULT 'fixed_monthly',
-    monthly_training_fee NUMERIC(10, 2) NOT NULL DEFAULT 1500.00,
-    per_session_fee NUMERIC(10, 2) NOT NULL DEFAULT 250.00,
-    default_registration_fee NUMERIC(10, 2) NOT NULL DEFAULT 500.00,
-    default_jersey_fee NUMERIC(10, 2) NOT NULL DEFAULT 800.00,
-    default_due_day INTEGER NOT NULL DEFAULT 15,
-    scholar_exempt_training BOOLEAN NOT NULL DEFAULT TRUE,
-    auto_pull_tournaments BOOLEAN NOT NULL DEFAULT TRUE,
-    require_parent_consent_for_tournament_fee BOOLEAN NOT NULL DEFAULT FALSE,
-    updated_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+CREATE TABLE IF NOT EXISTS soa_fees (
+    fee_id SERIAL PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    fee NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_by INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-INSERT INTO soa_settings (setting_id) VALUES (1) ON CONFLICT (setting_id) DO NOTHING;
-
-
